@@ -60,6 +60,11 @@ be.
 Our Zod expense schema strips unknown body fields by default instead of rejecting
 the request; for example, an extra `hacker` field is ignored and not stored.
 
+For expenses, identity comes from the token, and a client-supplied `userId` is
+ignored, not rejected. Since `userId` is not in `expenseSchema`, Zod strips it;
+the request still succeeds with 201, and the expense is created for the
+authenticated user.
+
 - A test only proves something if I've seen it fail when the code is wrong.
 - Assert the response status before using anything from its body.
 - Paginated sorting needs a unique tie-breaker; sorting only by date can put equal-date rows on the wrong page.
