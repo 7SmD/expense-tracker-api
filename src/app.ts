@@ -1,16 +1,19 @@
 import express from "express";
+import cors from "cors";
+
 import type { NextFunction, Request, Response } from "express";
 
 import { expensesRouter } from "./routes/expenses.js";
 import { categoriesRouter } from "./routes/categories.js";
 import { authRouter } from "./routes/auth.js";
 import { requireAuth } from "./middleware/requireAuth.js";
+import { requireEnv } from "./lib/env.js";
 
 export const app = express();
 
 app.disable("x-powered-by");
-
 app.use(express.json());
+app.use(cors({ origin: requireEnv("FRONTEND_ORIGIN") }));
 app.use("/expenses", requireAuth, expensesRouter);
 app.use("/categories", requireAuth, categoriesRouter);
 app.use("/auth", authRouter);
