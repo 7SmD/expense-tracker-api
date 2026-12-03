@@ -31,6 +31,10 @@ Next time, just run `docker start expense-db` and `npm run dev`.
 
 ## Running tests
 
+The tests require a separate `expense_api_test` database and the `.env.test`
+file. Do not point the test environment at the development `expense_api`
+database.
+
 1. Create the test database:
    ```bash
    docker exec -it expense-db psql -U postgres -c "CREATE DATABASE expense_api_test;"
@@ -41,6 +45,25 @@ Next time, just run `docker start expense-db` and `npm run dev`.
    DATABASE_URL="postgresql://postgres:devpassword@localhost:5432/expense_api_test" npx prisma migrate deploy
    ```
 4. Run the tests: `npm test`
+
+If an existing Postgres container or data volume must remain untouched, use an
+isolated container and a different host port:
+
+```bash
+docker run --name expense-db-test \
+  -e POSTGRES_PASSWORD=devpassword \
+  -e POSTGRES_DB=expense_api \
+  -p 5433:5432 \
+  -v expense-pgdata-test:/var/lib/postgresql/data \
+  -d postgres:17
+docker exec expense-db-test psql -U postgres -c "CREATE DATABASE expense_api_test;"
+```
+
+In this setup, set `DATABASE_URL` in `.env` to
+`postgresql://postgres:devpassword@localhost:5433/expense_api` and in
+`.env.test` to
+`postgresql://postgres:devpassword@localhost:5433/expense_api_test`.
+Use the same `:5433` test URL for the migration command above.
 
 ## Endpoints
 
