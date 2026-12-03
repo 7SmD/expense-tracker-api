@@ -68,3 +68,17 @@ authenticated user.
 - A test only proves something if I've seen it fail when the code is wrong.
 - Assert the response status before using anything from its body.
 - Paginated sorting needs a unique tie-breaker; sorting only by date can put equal-date rows on the wrong page.
+
+## Week 3: the frontend
+
+### Cookies and tokens
+- **httpOnly and what it leaves open:** `httpOnly` keeps browser JavaScript from reading a cookie, so an XSS payload can't simply steal the token with `document.cookie`. It doesn't stop injected JavaScript from making authenticated requests, and cookie auth can still be vulnerable to CSRF without defenses such as `SameSite`; my API currently reads a Bearer token in `requireAuth`, not a cookie.
+
+### no-store
+- **Per-user pages:** A shared cache could serve one user's page to another and expose their private data, so sensitive personalized responses should use `Cache-Control: no-store`. My `listExpenses` service filters by the authenticated `userId`, but caching its response across users would still leak that user's expenses.
+
+### Defense in layers
+- **Middleware / API / database:** Authentication middleware identifies the caller, but it can't prove that a requested expense belongs to them; the data-access query must enforce ownership too. My expense service scopes list and individual-record queries by `userId`; database-level protections could add another layer.
+
+### Login redirects
+- **`next` parameter:** Parse the destination against the trusted app origin and allow only same-origin local paths (or an explicit allowlist), rejecting absolute and protocol-relative URLs. Otherwise an attacker can send someone to a phishing site after login; my `/auth/login` route currently returns a token rather than redirecting, so a frontend adding `next` must validate it before navigating.
