@@ -82,3 +82,6 @@ authenticated user.
 
 ### Login redirects
 - **`next` parameter:** Parse the destination against the trusted app origin and allow only same-origin local paths (or an explicit allowlist), rejecting absolute and protocol-relative URLs. Otherwise an attacker can send someone to a phishing site after login; my `/auth/login` route currently returns a token rather than redirecting, so a frontend adding `next` must validate it before navigating.
+
+### Rate limiting
+- use an atomic command for counters, because separate read and write steps lose updates when requests overlap.

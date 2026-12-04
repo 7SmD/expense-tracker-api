@@ -16,18 +16,26 @@ Backend for tracking expenses. Work in progress.
      -d postgres:17
    ```
    *If the container name or port is taken, see `docker ps -a`.*
-2. Configure the environment: `cp .env.example .env`
-3. Edit `.env` and replace the `JWT_SECRET` placeholder with a long random value. Generate one with:
+2. Start Redis:
+   ```bash
+   docker run --name expense-redis \
+     -p 6379:6379 \
+     -d redis:7
+   ```
+   *If the container name or port is taken, see `docker ps -a`.*
+3. Configure the environment: `cp .env.example .env`
+4. In `.env`, confirm `REDIS_URL="redis://localhost:6379"` and replace the
+   `JWT_SECRET` placeholder with a long random value. Generate one with:
    ```bash
    openssl rand -base64 48
    ```
-4. Install dependencies: `npm install`
-5. Create the tables: `npx prisma migrate deploy`
-6. Generate the Prisma client: `npx prisma generate`
-7. Start the API: `npm run dev`
-8. Check it: `curl localhost:3000/health`
+5. Install dependencies: `npm install`
+6. Create the tables: `npx prisma migrate deploy`
+7. Generate the Prisma client: `npx prisma generate`
+8. Start the API: `npm run dev`
+9. Check it: `curl localhost:3000/health`
 
-Next time, just run `docker start expense-db` and `npm run dev`.
+Next time, just run `docker start expense-db expense-redis` and `npm run dev`.
 
 ## Running tests
 

@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import { isPrismaError } from "../lib/prismaError.js";
 
 import type { categorySchema } from "../schemas/category.js";
+import { cached, invalidate } from "../lib/cache.js";
 
 export type CategoryData = z.infer<typeof categorySchema>;
 
@@ -19,7 +20,7 @@ export class CategoryInUseError extends Error {
 }
 
 export async function listCategories() {
-  return prisma.category.findMany();
+  return cached("categories:all", 60, () => prisma.category.findMany());
 }
 
 export async function getCategory(id: number) {
@@ -35,7 +36,11 @@ export async function createCategory(data: CategoryData) {
   }
 
   try {
-    return await prisma.category.create({ data: { name: data.name } });
+    const category = await prisma.category.create({
+      data: { name: data.name },
+    });
+    await invalidate("categories:all");
+    return category;
   } catch (error) {
     if (isPrismaError(error, "P2002")) {
       throw new DuplicateCategoryError();
@@ -56,10 +61,12 @@ export async function replaceCategory(id: number, data: CategoryData) {
   }
 
   try {
-    return await prisma.category.update({
+    const category = await prisma.category.update({
       where: { id },
       data: { name: data.name },
     });
+    await invalidate("categories:all");
+    return category;
   } catch (error) {
     if (isPrismaError(error, "P2025")) {
       return null;
@@ -74,6 +81,7 @@ export async function replaceCategory(id: number, data: CategoryData) {
 export async function deleteCategory(id: number): Promise<boolean> {
   try {
     await prisma.category.delete({ where: { id } });
+    await invalidate("categories:all");
     return true;
   } catch (error) {
     if (isPrismaError(error, "P2025")) {
