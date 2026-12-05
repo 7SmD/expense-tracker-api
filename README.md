@@ -37,11 +37,24 @@ Backend for tracking expenses. Work in progress.
 
 Next time, just run `docker start expense-db expense-redis` and `npm run dev`.
 
+### Environment variables
+
+| Variable | Purpose | Development value |
+| --- | --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string. | `postgresql://postgres:devpassword@localhost:5432/expense_api` |
+| `JWT_SECRET` | Secret used to sign login tokens. Replace the example with a long random value. | — |
+| `FRONTEND_ORIGIN` | Allowed frontend origin for CORS. | `http://localhost:3001` |
+| `REDIS_URL` | Redis connection string. | `redis://localhost:6379` |
+| `MAX_ATTEMPTS` | Login attempts allowed per IP in a 15-minute window. Defaults to `10`. | `10` |
+
 ## Running tests
 
 The tests require a separate `expense_api_test` database and the `.env.test`
 file. Do not point the test environment at the development `expense_api`
 database.
+
+The test environment uses Redis database 1 (`redis://localhost:6379/1`) and
+sets `MAX_ATTEMPTS=3` to keep rate-limit tests fast.
 
 1. Create the test database:
    ```bash
@@ -93,6 +106,21 @@ Use the same `:5433` test URL for the migration command above.
 ### Authentication
 
 Every route except `/health` and `/auth/*` requires an `Authorization: Bearer <token>` header. Login tokens expire after 15 minutes. A missing or invalid token returns **401 Unauthorized**.
+
+### Rate limiting
+
+`POST /auth/login` allows 10 attempts per IP in a 15-minute window by default;
+excess attempts receive **429 Too Many Requests** with a `Retry-After` header.
+`MAX_ATTEMPTS` configures the limit. If Redis becomes unavailable while the API
+is running, the limiter logs the error and fails open, so logins proceed without
+rate-limit protection. The API waits for Redis to connect during startup.
+
+### Caching
+
+`GET /categories` is cached in Redis for 60 seconds. Successful category
+creation, replacement, or deletion clears the cached list after the database
+write succeeds. If cache access fails, reads fall back to the database; a
+failed invalidation can leave stale data until the cache entry expires.
 
 Expenses belong to the user who created them, and each user can only see and manage their own expenses. Categories are shared between users for now. Requesting another user's expense returns **404 Not Found**, the same response as for an expense that does not exist.
 

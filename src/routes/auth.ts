@@ -9,6 +9,7 @@ import {
 } from "../services/authService.js";
 import { loginSchema } from "../schemas/login.js";
 import { signToken } from "../lib/jwt.js";
+import { loginRateLimit } from "../middleware/rateLimit.js";
 
 export const authRouter = express.Router();
 
@@ -39,7 +40,7 @@ authRouter.post("/register", async (req, res) => {
   }
 });
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", loginRateLimit, async (req, res) => {
   const parseResult = loginSchema.safeParse(req.body);
   if (!parseResult.success) {
     sendValidationError(res, parseResult.error, "Invalid login data");
