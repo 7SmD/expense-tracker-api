@@ -47,6 +47,23 @@ Next time, just run `docker start expense-db expense-redis` and `npm run dev`.
 | `REDIS_URL` | Redis connection string. | `redis://localhost:6379` |
 | `MAX_ATTEMPTS` | Login attempts allowed per IP in a 15-minute window. Defaults to `10`. | `10` |
 
+## Run with Docker
+
+Build the image and run the API, replacing `<your-jwt-secret>` with a secret:
+
+```bash
+docker build -t expense-api .
+docker run --rm -p 3000:3000 \
+  -e DATABASE_URL="postgresql://postgres:devpassword@host.docker.internal:5432/expense_api" \
+  -e REDIS_URL="redis://host.docker.internal:6379" \
+  -e FRONTEND_ORIGIN="http://localhost:3001" \
+  -e JWT_SECRET="<your-jwt-secret>" \
+  expense-api
+```
+
+Inside a container, `localhost` refers to that container, not your Mac. Use
+`host.docker.internal` to connect to Postgres or Redis running on your Mac.
+
 ## Running tests
 
 The tests require a separate `expense_api_test` database and the `.env.test`

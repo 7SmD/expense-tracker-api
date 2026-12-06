@@ -1,7 +1,7 @@
 import { app } from "./app.js";
 import { connectRedis } from "./lib/redis.js";
 
-const PORT = 3000;
+const PORT = Number(process.env["PORT"] ?? 3000);
 
 async function startServer() {
   await connectRedis();
