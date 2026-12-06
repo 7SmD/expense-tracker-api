@@ -47,22 +47,17 @@ Next time, just run `docker start expense-db expense-redis` and `npm run dev`.
 | `REDIS_URL` | Redis connection string. | `redis://localhost:6379` |
 | `MAX_ATTEMPTS` | Login attempts allowed per IP in a 15-minute window. Defaults to `10`. | `10` |
 
-## Run with Docker
+## Run everything with Docker Compose
 
-Build the image and run the API, replacing `<your-jwt-secret>` with a secret:
-
-```bash
-docker build -t expense-api .
-docker run --rm -p 3000:3000 \
-  -e DATABASE_URL="postgresql://postgres:devpassword@host.docker.internal:5432/expense_api" \
-  -e REDIS_URL="redis://host.docker.internal:6379" \
-  -e FRONTEND_ORIGIN="http://localhost:3001" \
-  -e JWT_SECRET="<your-jwt-secret>" \
-  expense-api
-```
-
-Inside a container, `localhost` refers to that container, not your Mac. Use
-`host.docker.internal` to connect to Postgres or Redis running on your Mac.
+1. Copy `.env.example` to `.env` and set `DB_PASSWORD` and `JWT_SECRET` to
+   throwaway values for local use.
+2. Build and start the services:
+   ```bash
+   docker compose up --build
+   ```
+3. The API is available at `http://localhost:3000`.
+4. Stop the services with `docker compose down`. To also remove the database
+   volume and permanently delete its data, run `docker compose down -v`.
 
 ## Running tests
 
