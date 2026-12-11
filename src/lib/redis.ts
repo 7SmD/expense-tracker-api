@@ -1,15 +1,29 @@
 import "dotenv/config";
 import { createClient } from "redis";
-import { requireEnv } from "./env.js";
 
-export const redis = createClient({ url: requireEnv("REDIS_URL") });
+const url = process.env["REDIS_URL"];
+export const redis = url
+  ? createClient({ url, disableOfflineQueue: true })
+  : null;
 
-redis.on("error", (error) => {
+redis?.on("error", (error) => {
   console.error("Redis error:", error);
 });
 
-export async function connectRedis(): Promise<void> {
+redis?.on("ready", () => {
+  console.log("Redis: ready");
+});
+
+export function redisReady(): boolean {
+  return redis !== null && redis.isReady;
+}
+
+export async function connectRedis(): Promise<boolean> {
+  if (!redis) {
+    return false;
+  }
   if (!redis.isOpen) {
     await redis.connect();
   }
+  return true;
 }

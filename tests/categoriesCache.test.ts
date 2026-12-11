@@ -17,6 +17,11 @@ import {
   replaceCategory,
 } from "../src/services/categoryService.js";
 
+const testRedis = redis;
+if (!testRedis) {
+  throw new Error("REDIS_URL is required for category cache tests");
+}
+
 const cacheKey = "categories:all";
 const redisDatabase = new URL(requireEnv("REDIS_URL")).pathname;
 
@@ -26,10 +31,10 @@ if (redisDatabase !== "/1") {
 
 describe("categories cache", () => {
   beforeEach(async () => {
-    if (!redis.isOpen) {
+    if (!testRedis.isOpen) {
       await connectRedis();
     }
-    await redis.flushDb();
+    await testRedis.flushDb();
   });
 
   afterEach(() => {
@@ -37,8 +42,8 @@ describe("categories cache", () => {
   });
 
   afterAll(async () => {
-    if (redis.isOpen) {
-      await redis.close();
+    if (testRedis.isOpen) {
+      await testRedis.close();
     }
   });
 
@@ -46,7 +51,7 @@ describe("categories cache", () => {
     const findMany = vi.spyOn(prisma.category, "findMany");
 
     await listCategories();
-    expect(await redis.get(cacheKey)).not.toBeNull();
+    expect(await testRedis.get(cacheKey)).not.toBeNull();
 
     await listCategories();
     expect(findMany).toHaveBeenCalledTimes(1);
@@ -90,7 +95,7 @@ describe("categories cache", () => {
     await prisma.category.create({
       data: { name: "Database fallback" },
     });
-    await redis.close();
+    await testRedis.close();
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     try {

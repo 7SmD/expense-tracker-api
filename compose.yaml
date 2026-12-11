@@ -35,6 +35,7 @@ services:
       REDIS_URL: redis://redis:6379
       FRONTEND_ORIGIN: http://localhost:3001
       JWT_SECRET: ${JWT_SECRET}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
     depends_on:
       migrate:
         condition: service_completed_successfully

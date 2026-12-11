@@ -44,8 +44,12 @@ Next time, just run `docker start expense-db expense-redis` and `npm run dev`.
 | `DATABASE_URL` | PostgreSQL connection string. | `postgresql://postgres:devpassword@localhost:5432/expense_api` |
 | `JWT_SECRET` | Secret used to sign login tokens. Replace the example with a long random value. | — |
 | `FRONTEND_ORIGIN` | Allowed frontend origin for CORS. | `http://localhost:3001` |
+| `TRUST_PROXY_HOPS` | Trusted proxy hops for Express client IP detection; set to `1` behind Render. | `0` (local default) |
 | `REDIS_URL` | Redis connection string. | `redis://localhost:6379` |
 | `MAX_ATTEMPTS` | Login attempts allowed per IP in a 15-minute window. Defaults to `10`. | `10` |
+
+Set `TRUST_PROXY_HOPS=1` in Render so rate limits use the client IP forwarded by
+its single proxy hop. Leave it at `0` for local runs without a reverse proxy.
 
 ## Run everything with Docker Compose
 

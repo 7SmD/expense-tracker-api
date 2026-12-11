@@ -11,7 +11,13 @@ import { requireEnv } from "./lib/env.js";
 
 export const app = express();
 
+const trustProxyHops = Number(process.env["TRUST_PROXY_HOPS"] ?? "0");
+if (!Number.isSafeInteger(trustProxyHops) || trustProxyHops < 0) {
+  throw new Error("TRUST_PROXY_HOPS must be a non-negative integer");
+}
+
 app.disable("x-powered-by");
+app.set("trust proxy", trustProxyHops);
 app.use(express.json());
 app.use(cors({ origin: requireEnv("FRONTEND_ORIGIN") }));
 app.use("/expenses", requireAuth, expensesRouter);
